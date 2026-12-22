@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://middleofcountries.github.io/distance-between-countries/sitemap.xml
