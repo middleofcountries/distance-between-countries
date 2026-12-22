@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Distance Between Countries — Geographic Center Distance Calculator</title>
+<meta name="description" content="Calculate the exact straight-line distance between the geographic centers of any two countries. Great-circle distance in km and miles, plus flight time estimate.">
+<meta name="keywords" content="distance between countries, country distance calculator, geographic distance, how far between countries, country center distance, great circle distance, flight distance countries">
+<link rel="canonical" href="https://middleofcountries.github.io/distance-between-countries/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication",
+  "name":"Distance Between Countries","url":"https://middleofcountries.github.io/distance-between-countries/",
+  "description":"Calculate great-circle distance between geographic centers of any two countries.",
+  "applicationCategory":"UtilitiesApplication","operatingSystem":"Any",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f0f4ff;--card:#fff;--accent:#4f46e5;--accent2:#06b6d4;--text:#1e1b4b;--muted:#6b7280;--border:#e0e7ff}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+nav{background:linear-gradient(135deg,#4f46e5,#06b6d4);padding:.85rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:800;color:#fff;text-decoration:none;font-size:1rem}
+nav a{color:rgba(255,255,255,.8);text-decoration:none;font-size:.85rem;margin-left:1.2rem}
+nav a:hover{color:#fff}
+.hero{background:linear-gradient(135deg,#4f46e5 0%,#06b6d4 100%);color:#fff;padding:3rem 1.5rem 2rem;text-align:center}
+.hero h1{font-size:clamp(1.6rem,4vw,2.8rem);font-weight:900;margin-bottom:.6rem}
+.hero p{opacity:.85;max-width:520px;margin:0 auto;font-size:.98rem}
+.main{max-width:900px;margin:-1.5rem auto 0;padding:0 1.5rem 3rem;position:relative;z-index:1}
+.card{background:var(--card);border-radius:16px;box-shadow:0 4px 24px rgba(79,70,229,.12);padding:2rem;margin-bottom:1.5rem}
+.selectors{display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:end;margin-bottom:1.5rem}
+@media(max-width:600px){.selectors{grid-template-columns:1fr;text-align:center}}
+.sel-wrap label{display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:.4rem}
+select{width:100%;padding:.75rem 1rem;border:2px solid var(--border);border-radius:10px;font-size:.95rem;color:var(--text);background:#fff;cursor:pointer;transition:border-color .2s;appearance:auto}
+select:focus{outline:none;border-color:var(--accent)}
+.swap-btn{background:var(--bg);border:2px solid var(--border);border-radius:50%;width:44px;height:44px;cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;align-self:flex-end}
+.swap-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.calc-btn{width:100%;padding:.9rem;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;transition:opacity .2s}
+.calc-btn:hover{opacity:.88}
+.result{display:none;margin-top:1.5rem}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin-bottom:1.2rem}
+.result-box{background:var(--bg);border-radius:12px;padding:1.2rem;text-align:center;border:1px solid var(--border)}
+.result-val{font-size:1.8rem;font-weight:900;color:var(--accent);font-family:monospace}
+.result-unit{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:.2rem}
+.maps-row{display:flex;gap:.8rem;flex-wrap:wrap}
+.map-btn{flex:1;padding:.65rem 1rem;border-radius:8px;text-decoration:none;font-size:.82rem;font-weight:600;text-align:center;transition:opacity .2s;display:flex;align-items:center;justify-content:center;gap:.4rem}
+.map-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5}
+.map-btn.google{background:#4285f4;color:#fff}
+.map-btn.osm{background:#7ecc45;color:#fff}
+.map-btn.apple{background:#000;color:#fff}
+.map-btn:hover{opacity:.85}
+.country-info{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:500px){.country-info{grid-template-columns:1fr}}
+.info-card{background:var(--bg);border-radius:10px;padding:1rem;border:1px solid var(--border)}
+.info-card h4{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:.5rem}
+.info-row{display:flex;justify-content:space-between;font-size:.82rem;padding:.2rem 0;border-bottom:1px solid var(--border)}
+.info-row:last-child{border-bottom:none}
+.info-key{color:var(--muted)}
+.info-val{font-weight:600;font-family:monospace;color:var(--accent)}
+h2{font-size:1.2rem;font-weight:800;margin-bottom:.5rem;color:var(--text)}
+.sub{color:var(--muted);font-size:.88rem;margin-bottom:1.5rem}
+.examples{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.ex-btn{background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:.35rem .9rem;font-size:.78rem;cursor:pointer;transition:all .2s;color:var(--text)}
+.ex-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+footer{background:#1e1b4b;color:rgba(255,255,255,.6);padding:2rem;text-align:center;font-size:.8rem}
+footer a{color:#818cf8;text-decoration:none}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="/">📏 Distance Between Countries</a>
+  <div>
+    <a href="https://middleofcountries.github.io">Map</a>
+    <a href="https://middleofcountries.github.io/world-centroids-api/">Dataset</a>
+    <a href="https://github.com/middleofcountries/distance-between-countries" target="_blank">GitHub</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Distance Between<br>Country Centers</h1>
+  <p>Great-circle distance between the geographic centers of any two countries — in km and miles</p>
+</div>
+
+<div class="main">
+  <div class="card">
+    <div class="selectors">
+      <div class="sel-wrap">
+        <label>From Country</label>
+        <select id="c1" onchange="autoCalc()">
+          <option value="">Select a country...</option>
+        </select>
+      </div>
+      <button class="swap-btn" onclick="swapCountries()" title="Swap countries">⇄</button>
+      <div class="sel-wrap">
+        <label>To Country</label>
+        <select id="c2" onchange="autoCalc()">
+          <option value="">Select a country...</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-bottom:1rem">
+      <div style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:.5rem">Quick Examples</div>
+      <div class="examples">
+        <button class="ex-btn" onclick="setCountries('Germany','France')">🇩🇪 Germany → 🇫🇷 France</button>
+        <button class="ex-btn" onclick="setCountries('United States','United Kingdom')">🇺🇸 USA → 🇬🇧 UK</button>
+        <button class="ex-btn" onclick="setCountries('Japan','Australia')">🇯🇵 Japan → 🇦🇺 Australia</button>
+        <button class="ex-btn" onclick="setCountries('Brazil','South Africa')">🇧🇷 Brazil → 🇿🇦 S.Africa</button>
+        <button class="ex-btn" onclick="setCountries('Türkiye','Russia')">🇹🇷 Türkiye → 🇷🇺 Russia</button>
+        <button class="ex-btn" onclick="setCountries('India','China')">🇮🇳 India → 🇨🇳 China</button>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">Calculate Distance</button>
+
+    <div class="result" id="result">
+      <div class="result-grid">
+        <div class="result-box">
+          <div class="result-val" id="res-km">—</div>
+          <div class="result-unit">Kilometers</div>
+        </div>
+        <div class="result-box">
+          <div class="result-val" id="res-mi">—</div>
+          <div class="result-unit">Miles</div>
+        </div>
+        <div class="result-box">
+          <div class="result-val" id="res-fly">—</div>
+          <div class="result-unit">Flight Time (900 km/h)</div>
+        </div>
+      </div>
+
+      <div class="country-info" id="country-info" style="margin-bottom:1rem"></div>
+
+      <div class="maps-row" id="maps-row"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>How It Works</h2>
+    <p class="sub">We calculate the great-circle distance — the shortest path along Earth's surface between the two geographic centers.</p>
+    <div style="background:#f8faff;border-radius:10px;padding:1.2rem;font-family:monospace;font-size:.85rem;color:#1e1b4b;border:1px solid var(--border)">
+      <div style="color:var(--muted);margin-bottom:.5rem">// Haversine Formula (Earth radius = 6,371 km)</div>
+      a = sin²(Δlat/2) + cos(lat₁) · cos(lat₂) · sin²(Δlon/2)<br>
+      c = 2 · atan2(√a, √(1−a))<br>
+      <strong>distance = 6371 · c</strong>
+    </div>
+    <p style="margin-top:1rem;font-size:.85rem;color:var(--muted)">
+      Country centers are area-weighted centroids from the
+      <a href="https://middleofcountries.github.io" style="color:var(--accent)" target="_blank">Middle of Countries</a> dataset,
+      calculated on the WGS84 ellipsoid using GADM 4.1 boundary data.
+    </p>
+  </div>
+</div>
+
+<footer>
+  <p><strong style="color:#fff">Distance Between Countries</strong> · Part of <a href="https://middleofcountries.github.io">Middle of Countries</a> · MIT License</p>
+  <p style="margin-top:.4rem"><a href="https://github.com/middleofcountries/distance-between-countries">GitHub</a> · <a href="https://middleofcountries.github.io/world-centroids-api/">Dataset</a> · <a href="https://middleofcountries.github.io/pole-of-inaccessibility/">Pole of Inaccessibility</a></p>
+</footer>
+
+<script>
+const COUNTRIES = [{"name": "Afghanistan", "lat": 33.836267, "lon": 66.008448, "flag": "af", "capital": "Kabul", "continent": "Asia"}, {"name": "Albania", "lat": 41.142482, "lon": 20.053819, "flag": "al", "capital": "Tirana", "continent": "Europe"}, {"name": "Algeria", "lat": 28.14889, "lon": 2.653091, "flag": "al", "capital": "Algiers", "continent": "Africa"}, {"name": "Andorra", "lat": 42.541327, "lon": 1.560756, "flag": "an", "capital": "Andorra la Vella", "continent": "Europe"}, {"name": "Angola", "lat": -12.292316, "lon": 17.536985, "flag": "an", "capital": "Luanda", "continent": "Africa"}, {"name": "Antigua and Barbuda", "lat": 17.284096, "lon": -61.792184, "flag": "an", "capital": "Saint John's", "continent": "North America"}, {"name": "Argentina", "lat": -35.378679, "lon": -65.173077, "flag": "ar", "capital": "Buenos Aires", "continent": "South America"}, {"name": "Armenia", "lat": 40.289009, "lon": 44.932425, "flag": "ar", "capital": "Yerevan", "continent": "Asia"}, {"name": "Australia", "lat": -25.732311, "lon": 134.491119, "flag": "au", "capital": "Canberra", "continent": "Oceania"}, {"name": "Austria", "lat": 47.585657, "lon": 14.130673, "flag": "au", "capital": "Vienna", "continent": "Europe"}, {"name": "Azerbaijan", "lat": 40.28926, "lon": 47.541278, "flag": "az", "capital": "Baku", "continent": "Asia"}, {"name": "Bahamas", "lat": 24.223986, "lon": -76.551494, "flag": "ba", "capital": "Nassau", "continent": "North America"}, {"name": "Bahrain", "lat": 26.035519, "lon": 50.563496, "flag": "ba", "capital": "Manama", "continent": "Asia"}, {"name": "Bangladesh", "lat": 23.845678, "lon": 90.242, "flag": "ba", "capital": "Dhaka", "continent": "Asia"}, {"name": "Barbados", "lat": 13.181054, "lon": -59.561218, "flag": "ba", "capital": "Bridgetown", "continent": "North America"}, {"name": "Belarus", "lat": 53.53188, "lon": 28.033567, "flag": "be", "capital": "Minsk", "continent": "Europe"}, {"name": "Belgium", "lat": 50.637462, "lon": 4.639961, "flag": "be", "capital": "Brussels", "continent": "Europe"}, {"name": "Belize", "lat": 17.208319, "lon": -88.693889, "flag": "be", "capital": "Belmopan", "continent": "North America"}, {"name": "Benin", "lat": 9.641217, "lon": 2.328741, "flag": "be", "capital": "Porto-Novo", "continent": "Africa"}, {"name": "Bhutan", "lat": 27.421509, "lon": 90.406688, "flag": "bh", "capital": "Thimphu", "continent": "Asia"}, {"name": "Bolivia", "lat": -16.706877, "lon": -64.684754, "flag": "bo", "capital": "Sucre", "continent": "South America"}, {"name": "Bosnia and Herzegovina", "lat": 44.171734, "lon": 17.773408, "flag": "bo", "capital": "Sarajevo", "continent": "Europe"}, {"name": "Botswana", "lat": -22.185772, "lon": 23.798987, "flag": "bo", "capital": "Gaborone", "continent": "Africa"}, {"name": "Brazil", "lat": -10.780859, "lon": -53.092482, "flag": "br", "capital": "Brasília", "continent": "South America"}, {"name": "Brunei", "lat": 4.5165, "lon": 114.727246, "flag": "br", "capital": "Bandar Seri Begawan", "continent": "Asia"}, {"name": "Bulgaria", "lat": 42.768523, "lon": 25.217513, "flag": "bu", "capital": "Sofia", "continent": "Europe"}, {"name": "Burkina Faso", "lat": 12.269554, "lon": -1.755528, "flag": "bu", "capital": "Ouagadougou", "continent": "Africa"}, {"name": "Burundi", "lat": -3.357425, "lon": 29.875083, "flag": "bu", "capital": "Gitega", "continent": "Africa"}, {"name": "Cabo Verde", "lat": 15.945152, "lon": -23.975655, "flag": "ca", "capital": "Praia", "continent": "Africa"}, {"name": "Cambodia", "lat": 12.715562, "lon": 104.902804, "flag": "ca", "capital": "Phnom Penh", "continent": "Asia"}, {"name": "Cameroon", "lat": 5.693058, "lon": 12.736984, "flag": "ca", "capital": "Yaoundé", "continent": "Africa"}, {"name": "Canada", "lat": 61.376351, "lon": -98.293713, "flag": "ca", "capital": "Ottawa", "continent": "North America"}, {"name": "Central African Republic", "lat": 6.566322, "lon": 20.464809, "flag": "ce", "capital": "Bangui", "continent": "Africa"}, {"name": "Chad", "lat": 15.333078, "lon": 18.646251, "flag": "ch", "capital": "N'Djamena", "continent": "Africa"}, {"name": "Chile", "lat": -37.743607, "lon": -71.364375, "flag": "ch", "capital": "Santiago", "continent": "South America"}, {"name": "China", "lat": 36.559273, "lon": 103.832592, "flag": "ch", "capital": "Beijing", "continent": "Asia"}, {"name": "Colombia", "lat": 3.909413, "lon": -73.083842, "flag": "co", "capital": "Bogotá", "continent": "South America"}, {"name": "Comoros", "lat": -11.884217, "lon": 43.680164, "flag": "co", "capital": "Moroni", "continent": "Africa"}, {"name": "Congo (Congo-Brazzaville)", "lat": -0.83888, "lon": 15.218336, "flag": "co", "capital": "Brazzaville", "continent": "Africa"}, {"name": "Costa Rica", "lat": 9.973437, "lon": -84.193528, "flag": "co", "capital": "San José", "continent": "North America"}, {"name": "Croatia", "lat": 45.067505, "lon": 16.395725, "flag": "cr", "capital": "Zagreb", "continent": "Europe"}, {"name": "Cuba", "lat": 21.625298, "lon": -79.035212, "flag": "cu", "capital": "Havana", "continent": "North America"}, {"name": "Cyprus", "lat": 34.915217, "lon": 32.989992, "flag": "cy", "capital": "Nicosia", "continent": "Europe"}, {"name": "Czechia", "lat": 49.732448, "lon": 15.314103, "flag": "cz", "capital": "Prague", "continent": "Europe"}, {"name": "Democratic Republic of the Congo", "lat": -2.8798, "lon": 23.645114, "flag": "de", "capital": "Kinshasa", "continent": "Africa"}, {"name": "Denmark", "lat": 55.965377, "lon": 10.05139, "flag": "de", "capital": "Copenhagen", "continent": "Europe"}, {"name": "Djibouti", "lat": 11.750156, "lon": 42.566454, "flag": "dj", "capital": "Djibouti", "continent": "Africa"}, {"name": "Dominica", "lat": 15.436441, "lon": -61.356918, "flag": "do", "capital": "Roseau", "continent": "North America"}, {"name": "Dominican Republic", "lat": 18.896366, "lon": -70.496587, "flag": "do", "capital": "Santo Domingo", "continent": "North America"}, {"name": "Ecuador", "lat": -1.426241, "lon": -78.772282, "flag": "ec", "capital": "Quito", "continent": "South America"}, {"name": "Egypt", "lat": 26.49292, "lon": 29.861209, "flag": "eg", "capital": "Cairo", "continent": "Africa"}, {"name": "El Salvador", "lat": 13.73585, "lon": -88.871033, "flag": "el", "capital": "San Salvador", "continent": "North America"}, {"name": "Equatorial Guinea", "lat": 1.706961, "lon": 10.332886, "flag": "eq", "capital": "Malabo", "continent": "Africa"}, {"name": "Eritrea", "lat": 15.357514, "lon": 38.852944, "flag": "er", "capital": "Asmara", "continent": "Africa"}, {"name": "Estonia", "lat": 58.671014, "lon": 25.535793, "flag": "es", "capital": "Tallinn", "continent": "Europe"}, {"name": "Eswatini", "lat": -26.561914, "lon": 31.480024, "flag": "es", "capital": "Mbabane", "continent": "Africa"}, {"name": "Ethiopia", "lat": 8.622952, "lon": 39.600551, "flag": "et", "capital": "Addis Ababa", "continent": "Africa"}, {"name": "Fiji", "lat": -17.447562, "lon": 163.407882, "flag": "fi", "capital": "Suva", "continent": "Oceania"}, {"name": "Finland", "lat": 64.495359, "lon": 26.270795, "flag": "fi", "capital": "Helsinki", "continent": "Europe"}, {"name": "France", "lat": 46.2276, "lon": 2.2137, "flag": "fr", "capital": "Paris", "continent": "Europe"}, {"name": "Gabon", "lat": -0.591656, "lon": 11.789569, "flag": "ga", "capital": "Libreville", "continent": "Africa"}, {"name": "Gambia", "lat": 13.449729, "lon": -15.397582, "flag": "ga", "capital": "Banjul", "continent": "Africa"}, {"name": "Georgia", "lat": 42.168801, "lon": 43.507526, "flag": "ge", "capital": "Tbilisi", "continent": "Asia"}, {"name": "Germany", "lat": 51.106364, "lon": 10.381494, "flag": "ge", "capital": "Berlin", "continent": "Europe"}, {"name": "Ghana", "lat": 7.953955, "lon": -1.216524, "flag": "gh", "capital": "Accra", "continent": "Africa"}, {"name": "Greece", "lat": 39.051181, "lon": 22.974819, "flag": "gr", "capital": "Athens", "continent": "Europe"}, {"name": "Greenland", "lat": 74.735991, "lon": -41.345739, "flag": "gr", "capital": "", "continent": ""}, {"name": "Grenada", "lat": 12.153373, "lon": -61.656682, "flag": "gr", "capital": "Saint George's", "continent": "North America"}, {"name": "Guatemala", "lat": 15.696016, "lon": -90.360157, "flag": "gu", "capital": "Guatemala City", "continent": "North America"}, {"name": "Guinea", "lat": 10.434649, "lon": -10.943061, "flag": "gu", "capital": "Conakry", "continent": "Africa"}, {"name": "Guinea-Bissau", "lat": 12.026922, "lon": -14.977514, "flag": "gu", "capital": "Bissau", "continent": "Africa"}, {"name": "Guyana", "lat": 4.793462, "lon": -58.980115, "flag": "gu", "capital": "Georgetown", "continent": "South America"}, {"name": "Haiti", "lat": 18.938371, "lon": -72.690874, "flag": "ha", "capital": "Port-au-Prince", "continent": "North America"}, {"name": "Honduras", "lat": 14.821009, "lon": -86.625227, "flag": "ho", "capital": "Tegucigalpa", "continent": "North America"}, {"name": "Hungary", "lat": 47.163244, "lon": 19.396759, "flag": "hu", "capital": "Budapest", "continent": "Europe"}, {"name": "Iceland", "lat": 64.998316, "lon": -18.596446, "flag": "ic", "capital": "Reykjavik", "continent": "Europe"}, {"name": "India", "lat": 22.887986, "lon": 79.607122, "flag": "in", "capital": "New Delhi", "continent": "Asia"}, {"name": "Indonesia", "lat": -2.222961, "lon": 117.270434, "flag": "in", "capital": "Jakarta", "continent": "Asia"}, {"name": "Iran", "lat": 32.570678, "lon": 54.276947, "flag": "ir", "capital": "Tehran", "continent": "Asia"}, {"name": "Iraq", "lat": 33.039804, "lon": 43.744977, "flag": "ir", "capital": "Baghdad", "continent": "Asia"}, {"name": "Ireland", "lat": 53.178221, "lon": -8.145044, "flag": "ir", "capital": "Dublin", "continent": "Europe"}, {"name": "Israel", "lat": 31.447612, "lon": 34.997009, "flag": "is", "capital": "Jerusalem", "continent": "Asia"}, {"name": "Italy", "lat": 42.786668, "lon": 12.071983, "flag": "it", "capital": "Rome", "continent": "Europe"}, {"name": "Jamaica", "lat": 18.155226, "lon": -77.31881, "flag": "ja", "capital": "Kingston", "continent": "North America"}, {"name": "Japan", "lat": 37.551177, "lon": 137.978348, "flag": "ja", "capital": "Tokyo", "continent": "Asia"}, {"name": "Jordan", "lat": 31.245576, "lon": 36.770923, "flag": "jo", "capital": "Amman", "continent": "Asia"}, {"name": "Kazakhstan", "lat": 48.155651, "lon": 67.286999, "flag": "ka", "capital": "Astana", "continent": "Asia"}, {"name": "Kenya", "lat": 0.550766, "lon": 37.82244, "flag": "ke", "capital": "Nairobi", "continent": "Africa"}, {"name": "Kiribati", "lat": 0.615187, "lon": -151.525436, "flag": "ki", "capital": "South Tarawa", "continent": "Oceania"}, {"name": "Kuwait", "lat": 29.340042, "lon": 47.594623, "flag": "ku", "capital": "Kuwait City", "continent": "Asia"}, {"name": "Kyrgyzstan", "lat": 41.457672, "lon": 74.531796, "flag": "ky", "capital": "Bishkek", "continent": "Asia"}, {"name": "Laos", "lat": 18.502302, "lon": 103.737872, "flag": "la", "capital": "Vientiane", "continent": "Asia"}, {"name": "Latvia", "lat": 56.85182, "lon": 24.908622, "flag": "la", "capital": "Riga", "continent": "Europe"}, {"name": "Lebanon", "lat": 33.920093, "lon": 35.87983, "flag": "le", "capital": "Beirut", "continent": "Asia"}, {"name": "Lesotho", "lat": -29.57973, "lon": 28.228623, "flag": "le", "capital": "Maseru", "continent": "Africa"}, {"name": "Liberia", "lat": 6.452233, "lon": -9.319864, "flag": "li", "capital": "Monrovia", "continent": "Africa"}, {"name": "Libya", "lat": 27.030278, "lon": 18.009605, "flag": "li", "capital": "Tripoli", "continent": "Africa"}, {"name": "Liechtenstein", "lat": 47.138206, "lon": 9.5409, "flag": "li", "capital": "Vaduz", "continent": "Europe"}, {"name": "Lithuania", "lat": 55.327024, "lon": 23.888249, "flag": "li", "capital": "Vilnius", "continent": "Europe"}, {"name": "Luxembourg", "lat": 49.766824, "lon": 6.071764, "flag": "lu", "capital": "Luxembourg City", "continent": "Europe"}, {"name": "Madagascar", "lat": -19.373168, "lon": 46.705998, "flag": "ma", "capital": "Antananarivo", "continent": "Africa"}, {"name": "Malawi", "lat": -13.217226, "lon": 34.289908, "flag": "ma", "capital": "Lilongwe", "continent": "Africa"}, {"name": "Malaysia", "lat": 3.792393, "lon": 109.698868, "flag": "ma", "capital": "Kuala Lumpur", "continent": "Asia"}, {"name": "Maldives", "lat": 3.827816, "lon": 73.302271, "flag": "ma", "capital": "Malé", "continent": "Asia"}, {"name": "Mali", "lat": 17.344163, "lon": -3.539079, "flag": "ma", "capital": "Bamako", "continent": "Africa"}, {"name": "Malta", "lat": 35.921027, "lon": 14.403754, "flag": "ma", "capital": "Valletta", "continent": "Europe"}, {"name": "Marshall Islands", "lat": 7.114469, "lon": 170.099531, "flag": "ma", "capital": "Majuro", "continent": "Oceania"}, {"name": "Mauritania", "lat": 20.256218, "lon": -10.343398, "flag": "ma", "capital": "Nouakchott", "continent": "Africa"}, {"name": "Mauritius", "lat": -20.185542, "lon": 57.849699, "flag": "ma", "capital": "Port Louis", "continent": "Africa"}, {"name": "Mexico", "lat": 23.949171, "lon": -102.530308, "flag": "me", "capital": "Mexico City", "continent": "North America"}, {"name": "Micronesia", "lat": 6.967277, "lon": 155.260653, "flag": "mi", "capital": "Palikir", "continent": "Oceania"}, {"name": "Moldova", "lat": 47.195102, "lon": 28.461397, "flag": "mo", "capital": "Chișinău", "continent": "Europe"}, {"name": "Monaco", "lat": 43.739846, "lon": 7.398974, "flag": "mo", "capital": "Monaco", "continent": "Europe"}, {"name": "Mongolia", "lat": 46.825806, "lon": 103.056287, "flag": "mo", "capital": "Ulaanbaatar", "continent": "Asia"}, {"name": "Montenegro", "lat": 42.785818, "lon": 19.2385, "flag": "mo", "capital": "Podgorica", "continent": "Europe"}, {"name": "Morocco", "lat": 29.841692, "lon": -8.396435, "flag": "mo", "capital": "Rabat", "continent": "Africa"}, {"name": "Mozambique", "lat": -17.268722, "lon": 35.53789, "flag": "mo", "capital": "Maputo", "continent": "Africa"}, {"name": "Myanmar", "lat": 21.16767, "lon": 96.48929, "flag": "my", "capital": "Naypyidaw", "continent": "Asia"}, {"name": "Namibia", "lat": -22.129247, "lon": 17.211133, "flag": "na", "capital": "Windhoek", "continent": "Africa"}, {"name": "Nauru", "lat": -0.520783, "lon": 166.933132, "flag": "na", "capital": "Yaren", "continent": "Oceania"}, {"name": "Nepal", "lat": 28.247922, "lon": 83.916253, "flag": "ne", "capital": "Kathmandu", "continent": "Asia"}, {"name": "Netherlands", "lat": 52.069791, "lon": 5.216814, "flag": "ne", "capital": "Amsterdam", "continent": "Europe"}, {"name": "New Zealand", "lat": -41.829364, "lon": 171.470705, "flag": "ne", "capital": "Wellington", "continent": "Oceania"}, {"name": "Nicaragua", "lat": 12.845495, "lon": -85.03341, "flag": "ni", "capital": "Managua", "continent": "North America"}, {"name": "Niger", "lat": 17.418464, "lon": 9.386034, "flag": "ni", "capital": "Niamey", "continent": "Africa"}, {"name": "Nigeria", "lat": 9.595315, "lon": 8.091239, "flag": "ni", "capital": "Abuja", "continent": "Africa"}, {"name": "North Korea", "lat": 40.150643, "lon": 127.183778, "flag": "no", "capital": "Pyongyang", "continent": "Asia"}, {"name": "North Macedonia", "lat": 41.595005, "lon": 21.68383, "flag": "no", "capital": "Skopje", "continent": "Europe"}, {"name": "Norway", "lat": 68.794273, "lon": 15.4096, "flag": "no", "capital": "Oslo", "continent": "Europe"}, {"name": "Oman", "lat": 20.601918, "lon": 56.092661, "flag": "om", "capital": "Muscat", "continent": "Asia"}, {"name": "Pakistan", "lat": 29.948497, "lon": 69.341343, "flag": "pa", "capital": "Islamabad", "continent": "Asia"}, {"name": "Palau", "lat": 7.197636, "lon": 134.348033, "flag": "pa", "capital": "Ngerulmud", "continent": "Oceania"}, {"name": "Palestine", "lat": 31.952162, "lon": 35.233154, "flag": "pa", "capital": "Ramallah", "continent": "Asia"}, {"name": "Panama", "lat": 8.514557, "lon": -80.121295, "flag": "pa", "capital": "Panama City", "continent": "North America"}, {"name": "Papua New Guinea", "lat": -6.470121, "lon": 145.231524, "flag": "pa", "capital": "Port Moresby", "continent": "Oceania"}, {"name": "Paraguay", "lat": -23.227519, "lon": -58.398423, "flag": "pa", "capital": "Asunción", "continent": "South America"}, {"name": "Peru", "lat": -9.154388, "lon": -74.378065, "flag": "pe", "capital": "Lima", "continent": "South America"}, {"name": "Philippines", "lat": 11.76275, "lon": 122.874682, "flag": "ph", "capital": "Manila", "continent": "Asia"}, {"name": "Poland", "lat": 52.124772, "lon": 19.394322, "flag": "po", "capital": "Warsaw", "continent": "Europe"}, {"name": "Portugal", "lat": 39.587147, "lon": -8.590837, "flag": "po", "capital": "Lisbon", "continent": "Europe"}, {"name": "Qatar", "lat": 25.313075, "lon": 51.186831, "flag": "qa", "capital": "Doha", "continent": "Asia"}, {"name": "Romania", "lat": 45.853464, "lon": 24.972942, "flag": "ro", "capital": "Bucharest", "continent": "Europe"}, {"name": "Russia", "lat": 61.966853, "lon": 96.627588, "flag": "ru", "capital": "Moscow", "continent": "Europe/Asia"}, {"name": "Rwanda", "lat": -1.992751, "lon": 29.919061, "flag": "rw", "capital": "Kigali", "continent": "Africa"}, {"name": "Saint Kitts and Nevis", "lat": 17.271042, "lon": -62.698545, "flag": "sa", "capital": "Basseterre", "continent": "North America"}, {"name": "Saint Lucia", "lat": 13.902671, "lon": -60.970316, "flag": "sa", "capital": "Castries", "continent": "North America"}, {"name": "Saint Vincent and the Grenadines", "lat": 13.216216, "lon": -61.203353, "flag": "sa", "capital": "Kingstown", "continent": "North America"}, {"name": "Samoa", "lat": -13.754596, "lon": -172.161249, "flag": "sa", "capital": "Apia", "continent": "Oceania"}, {"name": "San Marino", "lat": 43.936466, "lon": 12.442223, "flag": "sa", "capital": "San Marino", "continent": "Europe"}, {"name": "Sao Tome and Principe", "lat": 0.444259, "lon": 6.726442, "flag": "sa", "capital": "São Tomé", "continent": "Africa"}, {"name": "Saudi Arabia", "lat": 24.122327, "lon": 44.536864, "flag": "sa", "capital": "Riyadh", "continent": "Asia"}, {"name": "Senegal", "lat": 14.367789, "lon": -14.471306, "flag": "se", "capital": "Dakar", "continent": "Africa"}, {"name": "Serbia", "lat": 44.222148, "lon": 20.789252, "flag": "se", "capital": "Belgrade", "continent": "Europe"}, {"name": "Seychelles", "lat": -6.489978, "lon": 52.062316, "flag": "se", "capital": "Victoria", "continent": "Africa"}, {"name": "Sierra Leone", "lat": 8.563086, "lon": -11.795016, "flag": "si", "capital": "Freetown", "continent": "Africa"}, {"name": "Singapore", "lat": 1.358921, "lon": 103.813468, "flag": "si", "capital": "Singapore", "continent": "Asia"}, {"name": "Slovakia", "lat": 48.704935, "lon": 19.480383, "flag": "sl", "capital": "Bratislava", "continent": "Europe"}, {"name": "Slovenia", "lat": 46.116119, "lon": 14.808104, "flag": "sl", "capital": "Ljubljana", "continent": "Europe"}, {"name": "Solomon Islands", "lat": -8.909583, "lon": 159.638095, "flag": "so", "capital": "Honiara", "continent": "Oceania"}, {"name": "Somalia", "lat": 4.748837, "lon": 45.706144, "flag": "so", "capital": "Mogadishu", "continent": "Africa"}, {"name": "South Africa", "lat": -29.015029, "lon": 25.163341, "flag": "so", "capital": "Pretoria", "continent": "Africa"}, {"name": "South Korea", "lat": 36.373353, "lon": 127.819094, "flag": "so", "capital": "Seoul", "continent": "Asia"}, {"name": "South Sudan", "lat": 7.283531, "lon": 30.30112, "flag": "so", "capital": "Juba", "continent": "Africa"}, {"name": "Spain", "lat": 40.227234, "lon": -3.652637, "flag": "sp", "capital": "Madrid", "continent": "Europe"}, {"name": "Sri Lanka", "lat": 7.615915, "lon": 80.703163, "flag": "sr", "capital": "Sri Jayawardenepura Kotte", "continent": "Asia"}, {"name": "Sudan", "lat": 15.980242, "lon": 29.935402, "flag": "su", "capital": "Khartoum", "continent": "Africa"}, {"name": "Suriname", "lat": 4.131245, "lon": -55.911071, "flag": "su", "capital": "Paramaribo", "continent": "South America"}, {"name": "Sweden", "lat": 62.7771, "lon": 16.754466, "flag": "sw", "capital": "Stockholm", "continent": "Europe"}, {"name": "Switzerland", "lat": 46.798957, "lon": 8.215354, "flag": "sw", "capital": "Bern", "continent": "Europe"}, {"name": "Syria", "lat": 35.023003, "lon": 38.504565, "flag": "sy", "capital": "Damascus", "continent": "Asia"}, {"name": "Taiwan", "lat": 23.752985, "lon": 120.949875, "flag": "ta", "capital": "Taipei", "continent": "Asia"}, {"name": "Tajikistan", "lat": 38.529886, "lon": 71.015834, "flag": "ta", "capital": "Dushanbe", "continent": "Asia"}, {"name": "Tanzania", "lat": -6.275097, "lon": 34.813586, "flag": "ta", "capital": "Dodoma", "continent": "Africa"}, {"name": "Thailand", "lat": 15.1144, "lon": 101.003333, "flag": "th", "capital": "Bangkok", "continent": "Asia"}, {"name": "Timor-Leste", "lat": -8.823779, "lon": 125.851076, "flag": "ti", "capital": "Dili", "continent": "Asia"}, {"name": "Togo", "lat": 8.526788, "lon": 0.962272, "flag": "to", "capital": "Lomé", "continent": "Africa"}, {"name": "Tonga", "lat": -20.066556, "lon": -174.868512, "flag": "to", "capital": "Nuku'alofa", "continent": "Oceania"}, {"name": "Trinidad and Tobago", "lat": 10.46883, "lon": -61.25845, "flag": "tr", "capital": "Port of Spain", "continent": "North America"}, {"name": "Tunisia", "lat": 34.119405, "lon": 9.554626, "flag": "tu", "capital": "Tunis", "continent": "Africa"}, {"name": "Turkmenistan", "lat": 39.115934, "lon": 59.375961, "flag": "tu", "capital": "Ashgabat", "continent": "Asia"}, {"name": "Tuvalu", "lat": -7.759093, "lon": 178.520378, "flag": "tu", "capital": "Funafuti", "continent": "Oceania"}, {"name": "Türkiye", "lat": 39.245472, "lon": 35.487361, "flag": "tü", "capital": "Ankara", "continent": "Asia/Europe"}, {"name": "Uganda", "lat": 1.275691, "lon": 32.36704, "flag": "ug", "capital": "Kampala", "continent": "Africa"}, {"name": "Ukraine", "lat": 49.160078, "lon": 31.255306, "flag": "uk", "capital": "Kyiv", "continent": "Europe"}, {"name": "United Arab Emirates", "lat": 23.907828, "lon": 54.303746, "flag": "un", "capital": "Abu Dhabi", "continent": "Asia"}, {"name": "United Kingdom", "lat": 54.147048, "lon": -2.886952, "flag": "un", "capital": "London", "continent": "Europe"}, {"name": "United States", "lat": 39.833333, "lon": -98.583333, "flag": "un", "capital": "Washington, D.C.", "continent": "North America"}, {"name": "Uruguay", "lat": -32.798251, "lon": -56.01713, "flag": "ur", "capital": "Montevideo", "continent": "South America"}, {"name": "Uzbekistan", "lat": 41.755984, "lon": 63.140411, "flag": "uz", "capital": "Tashkent", "continent": "Asia"}, {"name": "Vanuatu", "lat": -16.201268, "lon": 167.700844, "flag": "va", "capital": "Port Vila", "continent": "Oceania"}, {"name": "Vatican City", "lat": 41.903314, "lon": 12.453418, "flag": "va", "capital": "Vatican City", "continent": "Europe"}, {"name": "Venezuela", "lat": 7.127732, "lon": -66.16884, "flag": "ve", "capital": "Caracas", "continent": "South America"}, {"name": "Vietnam", "lat": 16.642183, "lon": 106.300935, "flag": "vi", "capital": "Hanoi", "continent": "Asia"}, {"name": "Yemen", "lat": 15.905421, "lon": 47.590602, "flag": "ye", "capital": "Sana'a", "continent": "Asia"}, {"name": "Zambia", "lat": -13.46011, "lon": 27.774212, "flag": "za", "capital": "Lusaka", "continent": "Africa"}, {"name": "Zimbabwe", "lat": -19.002537, "lon": 29.851885, "flag": "zi", "capital": "Harare", "continent": "Africa"}];
+
+// Populate selects
+const c1 = document.getElementById('c1');
+const c2 = document.getElementById('c2');
+COUNTRIES.forEach(c => {
+  const o1 = new Option(c.name, c.name);
+  const o2 = new Option(c.name, c.name);
+  c1.add(o1); c2.add(o2);
+});
+
+function getCountry(name) {
+  return COUNTRIES.find(c => c.name === name);
+}
+
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 +
+            Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) *
+            Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function fmtNum(n) {
+  return n.toLocaleString('en-US', {maximumFractionDigits:0});
+}
+
+function fmtCoord(lat, lon) {
+  const latS = Math.abs(lat).toFixed(4) + '°' + (lat >= 0 ? 'N' : 'S');
+  const lonS = Math.abs(lon).toFixed(4) + '°' + (lon >= 0 ? 'E' : 'W');
+  return latS + ', ' + lonS;
+}
+
+function calculate() {
+  const n1 = c1.value, n2 = c2.value;
+  if (!n1 || !n2) return;
+  const co1 = getCountry(n1), co2 = getCountry(n2);
+  if (!co1 || !co2) return;
+
+  const km   = haversine(co1.lat, co1.lon, co2.lat, co2.lon);
+  const mi   = km * 0.621371;
+  const hrs  = km / 900;
+  const hStr = hrs < 1 ? Math.round(hrs * 60) + ' min' :
+               (Math.floor(hrs) + 'h ' + Math.round((hrs % 1) * 60) + 'min');
+
+  document.getElementById('res-km').textContent = fmtNum(Math.round(km));
+  document.getElementById('res-mi').textContent = fmtNum(Math.round(mi));
+  document.getElementById('res-fly').textContent = hStr;
+
+  // Country info cards
+  document.getElementById('country-info').innerHTML = `
+    <div class="info-card">
+      <h4>${n1}</h4>
+      <div class="info-row"><span class="info-key">Center</span><span class="info-val">${fmtCoord(co1.lat, co1.lon)}</span></div>
+      ${co1.capital ? '<div class="info-row"><span class="info-key">Capital</span><span class="info-val">' + co1.capital + '</span></div>' : ''}
+      ${co1.continent ? '<div class="info-row"><span class="info-key">Continent</span><span class="info-val">' + co1.continent + '</span></div>' : ''}
+    </div>
+    <div class="info-card">
+      <h4>${n2}</h4>
+      <div class="info-row"><span class="info-key">Center</span><span class="info-val">${fmtCoord(co2.lat, co2.lon)}</span></div>
+      ${co2.capital ? '<div class="info-row"><span class="info-key">Capital</span><span class="info-val">' + co2.capital + '</span></div>' : ''}
+      ${co2.continent ? '<div class="info-row"><span class="info-key">Continent</span><span class="info-val">' + co2.continent + '</span></div>' : ''}
+    </div>`;
+
+  // Map links
+  const gmaps = `https://www.google.com/maps/dir/${co1.lat},${co1.lon}/${co2.lat},${co2.lon}`;
+  const osm   = `https://www.openstreetmap.org/?mlat=${(co1.lat+co2.lat)/2}&mlon=${(co1.lon+co2.lon)/2}&zoom=3`;
+  document.getElementById('maps-row').innerHTML = `
+    <a class="map-btn google" href="${gmaps}" target="_blank">
+      <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Google Maps Route
+    </a>
+    <a class="map-btn osm" href="${osm}" target="_blank">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+      OpenStreetMap
+    </a>`;
+
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function autoCalc() {
+  if (c1.value && c2.value) calculate();
+}
+
+function swapCountries() {
+  const tmp = c1.value; c1.value = c2.value; c2.value = tmp;
+  if (c1.value && c2.value) calculate();
+}
+
+function setCountries(a, b) {
+  c1.value = a; c2.value = b; calculate();
+}
+
+// Default example
+window.addEventListener('load', () => setCountries('Germany', 'France'));
+</script>
+</body>
+</html>
