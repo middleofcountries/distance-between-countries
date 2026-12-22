@@ -1,0 +1,9 @@
+# Distance Between Countries
+
+Interactive tool to calculate great-circle distance between geographic centers of any two countries.
+
+URL: https://middleofcountries.github.io/distance-between-countries/
+Data source: https://middleofcountries.github.io
+Formula: Haversine
+Countries: 196
+Formats: km, miles, flight time
