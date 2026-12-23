@@ -5,6 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Demo-Live-brightgreen)](https://middleofcountries.github.io/distance-between-countries/)
 [![Countries](https://img.shields.io/badge/Countries-196-blue.svg)]()
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25569462.svg)](https://doi.org/10.5281/zenodo.25569462)
 
 **[🌐 Live Calculator](https://middleofcountries.github.io/distance-between-countries/)** · **[GitHub](https://github.com/middleofcountries/distance-between-countries)** · **[Issues](https://github.com/middleofcountries/distance-between-countries/issues)**
 
@@ -41,6 +42,19 @@ All coordinates from: [https://middleofcountries.github.io](https://middleofcoun
 | [Middle of Countries](https://middleofcountries.github.io) | Interactive map of all country centers |
 | [World Centroids API](https://middleofcountries.github.io/world-centroids-api/) | Download dataset as JSON/GeoJSON/CSV/SQL |
 | [Pole of Inaccessibility](https://middleofcountries.github.io/pole-of-inaccessibility/) | Farthest inland points |
+
+
+## Academic Citation
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25569462.svg)](https://doi.org/10.5281/zenodo.25569462)
+
+> **Middle of Countries.** (2026). Middle of Countries: Geographic Centers (Centroids) of All Countries [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25569462
+
+```
+Middle of Countries. (2026). Middle of Countries: Geographic Centers
+(Centroids) of All Countries [Data set]. Zenodo.
+https://doi.org/10.5281/zenodo.25569462
+```
 
 ## License
 
